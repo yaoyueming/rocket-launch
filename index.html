@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101517" />
+    <meta name="description" content="一场可交互的火箭发射与返回模拟。" />
+    <title>返航计划 · Rocket Lab</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#main" aria-label="返航计划首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>返航计划<span class="brand-divider">/</span><span class="brand-en">ROCKET LAB</span></span>
+        </a>
+        <div class="topbar-meta"><span class="signal-dot"></span><span>地面站已连接</span><span class="meta-divider"></span><span>任务编号 <b>RL–01</b></span></div>
+      </header>
+
+      <main id="main">
+        <section class="mission-copy" aria-labelledby="page-title">
+          <p class="mission-kicker"><span>自主回收测试</span><span class="mission-separator">/</span><span>第 01 次飞行</span></p>
+          <h1 id="page-title">起飞，然后<br /><em>回到这里。</em></h1>
+          <p class="intro">按住空格建立推力，用方向键控制姿态。<br class="desktop-break" />自主爬升、返航，并稳稳降落在发射台上。</p>
+        </section>
+
+        <section class="flight-deck" aria-label="火箭飞行控制台">
+          <div class="scene-shell">
+            <div id="scene" class="scene" aria-hidden="true"></div>
+            <div class="scene-label scene-label-top"><span>LIVE VIEW</span><span class="scene-label-rule"></span><span>PAD 01</span></div>
+            <div class="scene-altitude"><span class="altitude-line"></span><span id="altitude">000</span><small>m</small></div>
+            <figure id="global-map" class="global-map" aria-labelledby="map-title">
+              <figcaption id="map-title"><span>GLOBAL MAP</span><span id="map-range">-18–18 km</span></figcaption>
+              <svg viewBox="0 0 200 132" role="img" aria-label="侧视全局地图，显示发射台、火箭和任务目标的位置">
+                <path class="map-grid" d="M20 18H190M20 48H190M20 78H190M20 108H190M50 12V116M100 12V116M150 12V116" />
+                <path class="map-ground" d="M18 116H190" />
+                <text id="map-left-label" class="map-axis-label" x="20" y="127">-18 km</text>
+                <text id="map-right-label" class="map-axis-label" x="154" y="127">+18 km</text>
+                <g id="map-target" class="map-target" hidden>
+                  <ellipse id="map-target-range" cx="145" cy="42" rx="8" ry="4" />
+                  <path id="map-target-mark" d="M145 35v14m-7-7h14" />
+                </g>
+                <g id="map-pad" class="map-pad" aria-label="发射台">
+                  <path d="M96 112V103M91 112h18" />
+                  <circle cx="100" cy="101" r="3" />
+                </g>
+                <g id="map-rocket" class="map-rocket" aria-label="火箭位置" transform="translate(100 101)">
+                  <path d="M0-7L4 4H1L0 2-1 4H-4L0-7Z" />
+                </g>
+              </svg>
+              <div class="map-legend"><span><i class="legend-rocket"></i>火箭</span><span><i class="legend-pad"></i>发射台</span><span id="map-target-legend" hidden><i class="legend-target"></i>目标</span></div>
+            </figure>
+            <div class="scene-coordinates"><span id="pad-guidance">· 目标发射台</span></div>
+            <div id="scene-fallback" class="scene-fallback" hidden>
+              <svg class="fallback-rocket" viewBox="0 0 120 210" role="img" aria-label="停在发射台上的火箭插画">
+                <path d="M60 10C43 34 39 58 39 112h42c0-54-4-78-21-102Z" fill="#e8e4d7" stroke="#87928a" stroke-width="2" />
+                <path d="M40 91h40v14H40z" fill="#ed8b57" />
+                <circle cx="60" cy="68" r="9" fill="#25302f" stroke="#89b4b8" stroke-width="4" />
+                <path d="m40 105-21 36 21-8m40-28 21 36-21-8" fill="#ed8b57" />
+                <path d="M49 121h22l-4 25H53z" fill="#303a37" />
+                <path d="m53 146 7 22 7-22" fill="#ed8b57" />
+                <path d="M20 181h80" stroke="#9c8e74" stroke-width="3" />
+                <path d="M38 189h44" stroke="#59635c" stroke-width="5" stroke-linecap="round" />
+              </svg>
+              <span>3D 场景暂时不可用。你仍可查看任务状态。</span>
+            </div>
+          </div>
+
+          <aside class="control-panel" aria-label="飞行状态与控制">
+            <div class="status-heading"><span class="status-caption">MISSION STATUS</span><span id="status-light" class="status-light"></span></div>
+            <p id="status-text" class="status-text" aria-live="polite">待命中</p>
+            <p id="status-detail" class="status-detail">所有系统检查完毕，可以开始测试。</p>
+            <div class="panel-rule"></div>
+            <fieldset class="mode-selector" id="mode-selector">
+              <legend>飞行模式</legend>
+              <label><input type="radio" name="flight-mode" value="normal" checked /><span>标准</span></label>
+              <label><input type="radio" name="flight-mode" value="hard" /><span>困难</span></label>
+            </fieldset>
+            <div class="telemetry" aria-label="飞行遥测">
+              <div class="telemetry-row"><span>飞行阶段</span><b id="phase-value">地面待命</b></div>
+              <div class="telemetry-row"><span>垂直速度</span><b><span id="velocity">0</span><small> m/s</small></b></div>
+              <div class="telemetry-row"><span>水平速度</span><b><span id="horizontal-speed">0</span><small> m/s</small></b></div>
+              <div class="telemetry-row throttle-row"><span>推进推力</span><b id="throttle-value">0%</b></div>
+              <div class="throttle-track" aria-hidden="true"><span id="throttle-bar"></span></div>
+              <div class="telemetry-row"><span>任务状态</span><b id="mission-value">系统就绪</b></div>
+            </div>
+            <section id="hard-objectives" class="hard-objectives" aria-labelledby="objectives-title" hidden>
+              <h2 id="objectives-title">困难任务</h2>
+              <div class="objective-row" id="objective-target-row"><span class="objective-check" aria-hidden="true">1</span><span>抵达高空目标</span><b id="objective-target-status">待完成</b></div>
+              <div class="objective-row" id="objective-landing-row"><span class="objective-check" aria-hidden="true">2</span><span>安全返回发射台</span><b id="objective-landing-status">待开始</b></div>
+              <div class="score-row"><span>任务积分</span><output id="score-value">0</output><small>/ 100</small></div>
+            </section>
+            <button id="launch-button" class="launch-button" type="button">
+              <span class="button-icon" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none"><path d="M10 15V4m0 0L6 8m4-4 4 4M4 12v4h12v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span id="button-label">开始任务</span>
+              <span class="button-arrow" aria-hidden="true">↗</span>
+            </button>
+            <p class="control-hint"><span class="keycap">SPACE</span> 按住增推，松开缓降 <span class="hint-divider">·</span> <span class="keycap">← →</span> 调整姿态</p>
+            <div id="touch-controls" class="touch-controls" aria-label="触屏飞行控制" hidden>
+              <button id="touch-left" class="touch-control" type="button" aria-label="按住向左调整姿态">左转</button>
+              <button id="touch-thrust" class="touch-control touch-thrust" type="button" aria-label="按住增加推力">按住增推</button>
+              <button id="touch-right" class="touch-control" type="button" aria-label="按住向右调整姿态">右转</button>
+            </div>
+          </aside>
+        </section>
+
+        <footer class="page-footer"><span>返航计划 · 可重复飞行模拟</span><span>上升 → 转向 → 返回 → 着陆</span></footer>
+      </main>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
